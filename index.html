@@ -92,13 +92,36 @@ function addMessage(text,type){
  chat.scrollTop=chat.scrollHeight;
 }
 
-function send(){
- const text=input.value.trim();
- if(!text)return;
- addMessage("YOU: "+text,"user");
- input.value="";
- addMessage("JARVIS: Interface test successful. My real AI connection is coming in the next step.","jarvis");
+
+async function send(){
+  const text=input.value.trim();
+  if(!text)return;
+
+  addMessage("YOU: "+text,"user");
+  input.value="";
+
+  document.getElementById("status").textContent="JARVIS THINKING...";
+
+  try {
+    const response=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:text})
+    });
+
+    const data=await response.json();
+
+    if(!response.ok) throw new Error(data.error || "Connection failed");
+
+    addMessage("JARVIS: "+data.reply,"jarvis");
+
+  } catch(error) {
+    addMessage("JARVIS: "+error.message,"jarvis");
+  } finally {
+    document.getElementById("status").textContent="SYSTEM ONLINE";
+  }
 }
+
 
 input.addEventListener("keydown",e=>{
  if(e.key==="Enter")send();
